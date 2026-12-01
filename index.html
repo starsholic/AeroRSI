@@ -71,14 +71,55 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .authors sup, .affil sup { font-size: 0.7em; }
 .affil { color: var(--muted); font-size: 0.93rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; max-width: 980px; }
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
-.links a, .links span {
+.links > a, .links > span {
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 999px; font-weight: 500;
   font-size: 0.95rem; text-decoration: none; border: 1px solid var(--line);
 }
-.links a { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.links a:hover { opacity: 0.88; }
-.links span { color: var(--muted); }
-.links svg { width: 16px; height: 16px; fill: currentColor; }
+.links > a { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.links > a:hover { opacity: 0.88; }
+.links > span { color: var(--muted); }
+.links > a svg { width: 16px; height: 16px; fill: currentColor; }
+.links > a .stars { display: inline-flex; align-items: center; gap: 5px; margin-left: 2px; padding-left: 10px;
+  border-left: 1px solid color-mix(in srgb, var(--bg) 35%, transparent); font-family: var(--font-mono); font-size: 0.86rem;
+  font-variant-numeric: tabular-nums; }
+.links > a .stars[hidden] { display: none; }
+.links > a .stars svg { width: 13px; height: 13px; }
+
+/* like: an outlined pill split like a GitHub star button; one anonymous like per browser */
+:root { --heart: #e0245e; }
+:root[data-theme="dark"] { --heart: #ff6b93; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --heart: #ff6b93; } }
+.like { display: inline-flex; align-items: stretch; padding: 0; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--fg); font: 500 0.95rem var(--font-body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.like .lbl { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 16px; }
+.like .num { display: inline-flex; align-items: center; padding: 8px 16px 8px 12px; border-left: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.like .num:empty { display: none; }
+.like .txt { display: inline-grid; }
+.like .txt::after { content: "Liked"; height: 0; overflow: hidden; visibility: hidden; }  /* reserve the wider label: no shift on click */
+.like .hw { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; }
+.like .heart { width: 16px; height: 16px; fill: transparent; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; overflow: visible; }
+.like:hover { border-color: var(--heart); }
+.like:hover .heart { color: var(--heart); }
+.like[aria-pressed="true"] { border-color: color-mix(in srgb, var(--heart) 50%, var(--line)); background: color-mix(in srgb, var(--heart) 8%, var(--bg)); }
+.like[aria-pressed="true"] .heart { color: var(--heart); fill: var(--heart); }
+.like[aria-pressed="true"] .num { border-left-color: color-mix(in srgb, var(--heart) 35%, var(--line)); }
+/* the burst: a ring and six sparks behind the heart, played once per click */
+.like .hw::before, .like .hw::after { content: ""; position: absolute; left: 50%; top: 50%; pointer-events: none; opacity: 0; }
+.like .hw::after { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 2px solid var(--heart); }
+.like .hw::before { width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%;
+  box-shadow: 0 -13px var(--heart), 11px -6.5px var(--line-dpo), 11px 6.5px var(--heart), 0 13px var(--line-dpo),
+    -11px 6.5px var(--heart), -11px -6.5px var(--line-dpo); }
+@media (prefers-reduced-motion: no-preference) {
+  .like { transition: border-color 0.15s, background-color 0.2s; }
+  .like .heart { transition: color 0.15s, fill 0.15s; }
+  .like.pop .heart { animation: like-pop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.4); }
+  .like.pop .hw::after { animation: like-ring 0.5s ease-out; }
+  .like.pop .hw::before { animation: like-spark 0.65s ease-out 0.05s; }
+}
+@keyframes like-pop { 0% { transform: scale(0.55); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@keyframes like-ring { 0% { opacity: 0.9; transform: scale(0.2); } 100% { opacity: 0; transform: scale(1.15); } }
+@keyframes like-spark { 0% { opacity: 1; transform: scale(0.45); } 100% { opacity: 0; transform: scale(1.45); } }
 
 /* video slots: a placeholder until static/videos/<name>.mp4 exists, then the video itself */
 .slot { position: relative; aspect-ratio: 16 / 9; max-width: 100%; border-radius: 10px; overflow: hidden; background: var(--screen);
@@ -198,10 +239,11 @@ tr.ours td { background: var(--ours); font-weight: 500; }
     </div>
     <nav class="links" aria-label="Resources">
       <a href="https://arxiv.org/abs/2611.24077">📄 arXiv</a>
-      <a href="https://github.com/starsholic/AeroRSI"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code</a>
+      <a href="https://github.com/starsholic/AeroRSI"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code<span class="stars" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><span class="n"></span></span></a>
       <a href="https://huggingface.co/papers/2611.24077">🤗 Daily Paper</a>
       <a href="https://huggingface.co/DavidWu1116/AeroRSI">🤗 Models</a>
       <a href="#bibtex">BibTeX</a>
+      <button type="button" class="like" id="like" aria-pressed="false"><span class="lbl"><span class="hw"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span><span class="txt">Like</span></span><span class="num"></span></button>
     </nav>
   </div>
 </header>
@@ -414,6 +456,59 @@ document.getElementById("copy-bib").addEventListener("click", function () {
     selectText();
   }
 });
+// GitHub stars on the Code button, from the public GitHub API (60 requests an hour per visitor); hidden on failure.
+(function () {
+  var stars = document.querySelector(".links .stars");
+  if (!stars || !window.fetch) return;
+  fetch("https://api.github.com/repos/starsholic/AeroRSI", { headers: { Accept: "application/vnd.github+json" } })
+    .then(function (response) { if (!response.ok) throw new Error(response.status); return response.json(); })
+    .then(function (repo) {
+      var n = repo.stargazers_count;
+      if (typeof n !== "number" || n < 1) return;
+      stars.querySelector(".n").textContent = n.toLocaleString("en-US");
+      stars.hidden = false;
+      stars.parentNode.setAttribute("aria-label", "Code on GitHub, " + n + " stars");
+    }, function () {});
+})();
+// Like: one anonymous like per browser, remembered in localStorage. The count lives on Abacus
+// (abacus.jasoncameron.dev), a free counter API that allows CORS and is reachable from mainland China. Pages not
+// served from github.io (local previews) count on a separate key. If the API is unreachable the count stays hidden.
+(function () {
+  var button = document.getElementById("like");
+  var num = button.querySelector(".num"), txt = button.querySelector(".txt");
+  var key = /\.github\.io$/.test(location.hostname) ? "likes" : "likes-preview";
+  var api = "https://abacus.jasoncameron.dev/", path = "/starsholic-aerorsi/" + key, stored = "aerorsi-liked";
+  var liked = false, count = null;
+  try { liked = localStorage.getItem(stored) === "1"; } catch (error) {}
+  function render() {
+    button.setAttribute("aria-pressed", String(liked));
+    txt.textContent = liked ? "Liked" : "Like";
+    num.textContent = count ? count.toLocaleString("en-US") : "";
+    button.setAttribute("aria-label", (liked ? "Liked" : "Like this project") + (count ? ", " + count + " likes" : ""));
+  }
+  function show(value) {  // never step backwards when a slower read lands after the hit
+    if (typeof value === "number" && value >= 0) { count = Math.max(count || 0, value); render(); }
+  }
+  function call(verb) {
+    var controller = window.AbortController ? new AbortController() : null;
+    if (controller) setTimeout(function () { controller.abort(); }, 8000);
+    return fetch(api + verb + path, { cache: "no-store", signal: controller ? controller.signal : undefined })
+      .then(function (response) { if (!response.ok) throw new Error(response.status); return response.json(); })
+      .then(function (data) { return data.value; });
+  }
+  function pop() { button.classList.remove("pop"); void button.offsetWidth; button.classList.add("pop"); }
+  render();
+  call("get").then(show, function () {});
+  button.addEventListener("click", function () {
+    pop();
+    if (liked) return;  // a like cannot be taken back: the counter API only counts up
+    liked = true;
+    try { localStorage.setItem(stored, "1"); } catch (error) {}
+    if (count !== null) count += 1;
+    render();
+    call("hit").then(show, function () {});
+  });
+})();
 </script>
 </body>
 </html>
